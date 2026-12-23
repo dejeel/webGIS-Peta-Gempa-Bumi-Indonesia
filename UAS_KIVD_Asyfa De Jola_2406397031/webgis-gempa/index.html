@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peta Gempa Indonesia — WebGIS Episentrum 2021–2026</title>
+<meta name="description" content="WebGIS interaktif episentrum gempa M ≥ 4,5 di Indonesia dan sekitarnya, data USGS 2021–2026.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="hero">
+  <div id="home-map" role="img" aria-label="Peta sebaran episentrum gempa di Indonesia sejak 2021"></div>
+  <div class="top">
+    <div class="brand"><strong>Peta Gempa Indonesia</strong></div>
+    <nav class="topnav" aria-label="Navigasi utama">
+      <a href="index.html" aria-current="page">Beranda</a>
+      <a href="story.html">StoryMap</a>
+    <a href="map.html">Peta</a>
+      <a href="dash.html">Dashboard</a>
+      <a href="#webgis" class="opt">Tentang</a>
+      <button class="theme-toggle" id="themeToggle" aria-label="Ubah tema warna">🌙 Gelap</button>
+    </nav>
+  </div>
+
+  <div class="hero-body">
+    <h1>Tanah di bawah Indonesia tidak pernah diam.</h1>
+    <p class="lead">Jelajahi ribuan episentrum gempa M 4,5 ke atas di Indonesia dan sekitarnya sejak 2021. Saring menurut tahun, tanggal, kedalaman, dan kekuatan untuk melihat pola sebarannya.</p>
+    <div class="actions">
+      <a href="story.html" class="btn">Mulai StoryMap</a>
+      <a href="map.html" class="btn ghost">Jelajahi Peta</a>
+      <a href="dash.html" class="btn ghost">Lihat Dashboard</a>
+    </div>
+  </div>
+
+  <dl class="facts">
+    <div><dt>Gempa tercatat (Indonesia)</dt><dd id="fCount">—</dd></div>
+    <div><dt>Periode pengamatan</dt><dd id="fPeriod">—<small id="fPeriodNote"></small></dd></div>
+    <div><dt>Gempa terkuat</dt><dd id="fMax">—</dd></div>
+    <div><dt>Sumber data</dt><dd>USGS<small>Earthquake Catalog, diunduh 12 Okt 2026</small></dd></div>
+  </dl>
+</header>
+
+<main>
+<section id="webgis" class="block">
+  <h2>Tentang aplikasi</h2>
+  <p class="note">WebGIS ini memetakan episentrum gempa bumi historis agar pola spasialnya mudah dijelajahi langsung di peramban. Cakupan data adalah kotak lintang 12° LS–8° LU dan bujur 94°–142° BT, sehingga ikut memuat kejadian di negara tetangga yang bisa disembunyikan lewat filter wilayah.</p>
+  <div class="cols">
+    <div><h3>Peta interaktif</h3><p>Titik berukuran menurut magnitudo dan berwarna menurut kedalaman, atau heatmap kepadatan. Klik titik untuk melihat waktu, kedalaman, koordinat, dan tautan ke USGS.</p></div>
+    <div><h3>Filter, pencarian & animasi</h3><p>Saring per tahun, rentang tanggal, kedalaman, dan magnitudo. Cari gempa menurut nama lokasi atau cari tempat, lalu putar animasi gempa bulan demi bulan.</p></div>
+    <div><h3>Gambar, ukur & ekspor</h3><p>Gambar titik, garis, atau poligon dan hitung jarak, luas, serta jumlah gempa di dalam poligon. Ekspor hasilnya sebagai GeoJSON atau CSV.</p></div>
+    <div><h3>StoryMap (baru)</h3><p>Cerita interaktif tujuh bab: Cincin Api, tektonik, sebaran, kedalaman, wilayah aktif, serta dampak dan mitigasi. Peta berubah otomatis saat Anda menggulir. <a href="story.html">Buka StoryMap</a>.</p></div>
+    <div><h3>Dashboard</h3><p>Statistik, grafik per tahun dan per bulan, distribusi magnitudo dan kedalaman, serta ringkasan wilayah, dihitung dari filter yang sama dengan peta.</p></div>
+  </div>
+</section>
+
+<section id="baca" class="block">
+  <h2>Cara membaca peta</h2>
+  <p class="note">Warna menunjukkan kedalaman pusat gempa (hiposenter), sedangkan ukuran lingkaran menunjukkan magnitudo.</p>
+  <div class="key">
+    <img src="legend/legenda-kedalaman.svg" alt="Legenda kedalaman: dangkal kurang dari 70 km berwarna jingga-merah, menengah 70 sampai 300 km kuning, dalam lebih dari 300 km ungu" width="250" height="132">
+    <img src="legend/legenda-magnitudo.svg" alt="Legenda magnitudo: ukuran lingkaran membesar untuk M 5, M 6, dan M 7" width="250" height="132">
+    <img src="legend/legenda-heatmap.svg" alt="Legenda heatmap: gradasi dari jarang ke rapat" width="250" height="96">
+  </div>
+  <ul class="caveats">
+    <li>Peta ini menampilkan episentrum historis, bukan peta bahaya atau risiko gempa.</li>
+    <li>Data tahun berjalan bersifat parsial sehingga tidak sebanding langsung dengan tahun lengkap.</li>
+    <li>Peta dasar, font, dan pencarian lokasi membutuhkan koneksi internet.</li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <p>© 2026 Peta Gempa Indonesia. Data: <a href="https://earthquake.usgs.gov/earthquakes/search/" target="_blank" rel="noopener">USGS Earthquake Catalog</a>. Peta dasar © Esri, HERE, Garmin, OpenStreetMap contributors. Dibuat dengan Leaflet.</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

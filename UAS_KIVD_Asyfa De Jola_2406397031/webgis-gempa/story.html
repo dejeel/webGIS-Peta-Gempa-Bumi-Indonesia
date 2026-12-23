@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StoryMap — Hidup di Atas Cincin Api · Peta Gempa Indonesia</title>
+<meta name="description" content="StoryMap interaktif (scrollytelling) tentang gempa bumi di Indonesia: Cincin Api, tektonik, sebaran, karakteristik kedalaman, wilayah aktif, serta dampak dan mitigasi. Data USGS 2021–2026.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/story.css">
+</head>
+<body class="story">
+<a class="st-skip" href="#bab-7">Lewati ke kesimpulan</a>
+<header class="top">
+  <div class="brand"><strong>Peta Gempa Indonesia</strong></div>
+  <nav class="topnav" aria-label="Navigasi utama">
+    <a href="index.html">Beranda</a>
+    <a href="story.html" aria-current="page">StoryMap</a>
+    <a href="map.html">Peta</a>
+    <a href="dash.html">Dashboard</a>
+    <button class="theme-toggle" id="themeToggle" aria-label="Ubah tema warna">🌙 Gelap</button>
+  </nav>
+  <div class="st-progress" aria-hidden="true"><span id="stBar"></span></div>
+</header>
+
+<div class="st-wrap">
+  <!-- ===== Peta lengket (tetap terlihat saat scroll) ===== -->
+  <div class="st-map" id="stMap">
+    <div id="smap" role="region" aria-label="Peta StoryMap episentrum gempa. Peta dapat digeser dan di-zoom secara manual."></div>
+
+    <div class="st-hud" aria-live="polite">
+      <span class="st-hud-k" id="hudK">Bab 1 / 7</span>
+      <strong id="hudT">Pendahuluan</strong>
+    </div>
+
+    <details class="st-ctrl" id="stCtrl">
+      <summary aria-label="Kontrol lapisan peta"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>Lapisan</span></summary>
+      <div class="st-ctrl-body">
+        <h4>Peta dasar</h4>
+        <div class="seg" id="stBase" role="group" aria-label="Peta dasar">
+          <button type="button" data-b="Gelap">Gelap</button>
+          <button type="button" data-b="Terang">Terang</button>
+          <button type="button" data-b="Satelit">Satelit</button>
+        </div>
+        <h4>Lapisan data</h4>
+        <label><input type="checkbox" id="lyQuake"> Episentrum (titik)</label>
+        <label><input type="checkbox" id="lyHeat"> Heatmap kepadatan</label>
+        <label><input type="checkbox" id="lyPlate"> Batas lempeng (PB2002)</label>
+        <label><input type="checkbox" id="lyHot"> Wilayah paling aktif</label>
+        <p class="hint">Lapisan berganti otomatis mengikuti cerita, tetapi bisa Anda ubah kapan saja.</p>
+        <button type="button" class="btn-reset" id="stRestore">↺ Kembalikan tampilan cerita</button>
+        <a class="btn-reset st-open" id="stOpen" href="map.html">Buka area ini di Peta utama ↗</a>
+      </div>
+    </details>
+
+    <div class="st-legend" id="stLegend" aria-live="polite"></div>
+    <p class="st-maphint" id="stHint">Geser peta untuk menjelajah · <kbd>Ctrl</kbd> + scroll untuk zoom</p>
+
+    <nav class="st-nav" aria-label="Navigasi bab StoryMap">
+      <button type="button" class="st-arrow" id="stPrev" aria-label="Langkah sebelumnya">‹</button>
+      <ol id="stDots"></ol>
+      <button type="button" class="st-arrow" id="stNext" aria-label="Langkah berikutnya">›</button>
+    </nav>
+  </div>
+
+  <!-- ===== Narasi ===== -->
+  <main class="st-story" id="stStory">
+
+    <!-- BAB 1 -->
+    <div class="st-chapter" id="bab-1" data-sec="0" data-title="Pendahuluan">
+      <section class="st-step st-cover" data-step="intro-ring">
+        <div class="st-card">
+          <p class="st-kicker">StoryMap · Bab 1 — Pendahuluan</p>
+          <h1>Hidup di Atas Cincin Api</h1>
+          <p class="st-lead">Indonesia berada di simpul <b>Cincin Api Pasifik</b>, sabuk zona subduksi yang mengelilingi Samudra Pasifik. Garis jingga di peta adalah zona subduksi dunia menurut model batas lempeng PB2002.</p>
+          <p>Sebagian besar gempa bumi di dunia terjadi di sepanjang sabuk ini, dan Indonesia menjadi salah satu titik pertemuannya yang paling rumit.</p>
+          <p class="st-scroll" aria-hidden="true">Gulir untuk memulai <span>↓</span></p>
+        </div>
+      </section>
+      <section class="st-step" data-step="intro-indo">
+        <div class="st-card">
+          <p class="st-kicker">Sekilas angka</p>
+          <h2>Tanah yang tidak pernah diam</h2>
+          <p>Katalog USGS mencatat <b data-s="indo"></b> gempa bermagnitudo 4,5 ke atas di daratan dan perairan Indonesia dalam periode <b data-s="periode"></b>.</p>
+          <div class="st-kpis">
+            <div><b data-s="indo"></b><span>gempa M ≥ 4,5</span></div>
+            <div><b data-s="perHari"></b><span>rata-rata per hari</span></div>
+            <div><b data-s="m6"></b><span>gempa M ≥ 6,0</span></div>
+            <div class="hot"><b data-s="maxMag"></b><span>gempa terkuat</span></div>
+          </div>
+          <p class="st-note">Gempa terkuat: <span data-s="strongestTxt"></span>. Titik berdenyut di peta menandai gempa-gempa terkuat.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- BAB 2 -->
+    <div class="st-chapter" id="bab-2" data-sec="1" data-title="Kondisi Tektonik">
+      <section class="st-step" data-step="tek-plates">
+        <div class="st-card">
+          <p class="st-kicker">Bab 2 — Kondisi Tektonik</p>
+          <h2>Pertemuan empat lempeng besar</h2>
+          <p>Wilayah Indonesia terjepit di antara <b>Lempeng Eurasia</b> (bagian Sunda), <b>Indo-Australia</b>, <b>Pasifik</b>, dan <b>Laut Filipina</b>, ditambah beberapa lempeng mikro di Indonesia timur.</p>
+          <p>Lempeng-lempeng ini terus bergerak beberapa sentimeter per tahun. Tegangan yang menumpuk di batasnya dilepaskan sebagai gempa.</p>
+          <ul class="st-legend-inline">
+            <li><i class="ln sub"></i> Zona subduksi (penunjaman)</li>
+            <li><i class="ln oth"></i> Batas lempeng lain</li>
+          </ul>
+        </div>
+      </section>
+      <section class="st-step" data-step="tek-sunda">
+        <div class="st-card">
+          <p class="st-kicker">Zona subduksi Sunda</p>
+          <h2>Lempeng samudra menunjam ke bawah benua</h2>
+          <p>Di barat Sumatra dan selatan Jawa–Nusa Tenggara, Lempeng Indo-Australia menunjam ke bawah Lempeng Sunda. Makin jauh dari palung, makin dalam lempeng yang menunjam.</p>
+          <figure class="st-fig">
+            <img src="img/ilustrasi-subduksi.svg" alt="Ilustrasi penampang zona subduksi: lempeng samudra menunjam di bawah lempeng benua; gempa dangkal dekat palung, gempa dalam jauh di bawah daratan" width="640" height="300" loading="lazy">
+          </figure>
+        </div>
+      </section>
+      <section class="st-step" data-step="tek-section">
+        <div class="st-card">
+          <p class="st-kicker">Bukti dari data</p>
+          <h2>Penampang gempa Jawa–Bali</h2>
+          <p>Setiap titik adalah satu gempa di pita bujur 105°–116° BT (kotak di peta). Kedalaman bertambah ke arah utara: jejak lempeng yang menunjam di bawah Jawa.</p>
+          <div class="st-chart tall"><canvas id="chSection" role="img" aria-label="Grafik penampang lintang terhadap kedalaman gempa di pita bujur 105 sampai 116 derajat"></canvas></div>
+          <p class="st-note"><b data-s="secN"></b> gempa dalam pita ini. Sumbu datar: lintang (selatan di kiri), sumbu tegak: kedalaman.</p>
+        </div>
+      </section>
+      <section class="st-step" data-step="tek-east">
+        <div class="st-card">
+          <p class="st-kicker">Indonesia timur</p>
+          <h2>Mozaik lempeng mikro</h2>
+          <p>Di sekitar Laut Maluku, Laut Banda, dan Papua, batas lempeng saling bersilangan. Di Laut Maluku, satu lempeng kecil bahkan tertekan dari dua arah sekaligus.</p>
+          <p>Itulah sebabnya gempa di Indonesia timur lebih rapat dan lebih beragam kedalamannya.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- BAB 3 -->
+    <div class="st-chapter" id="bab-3" data-sec="2" data-title="Distribusi Gempa">
+      <section class="st-step" data-step="dist-mag">
+        <div class="st-card">
+          <p class="st-kicker">Bab 3 — Distribusi Gempa</p>
+          <h2>Menurut magnitudo</h2>
+          <p>Ukuran dan warna lingkaran menunjukkan kekuatan gempa. Gempa kecil jauh lebih sering: <b data-s="pctM5"></b> kejadian berada di rentang M 4,5–4,9.</p>
+          <div class="st-chart"><canvas id="chMag" role="img" aria-label="Grafik jumlah gempa per rentang magnitudo"></canvas></div>
+        </div>
+      </section>
+      <section class="st-step" data-step="dist-depth">
+        <div class="st-card">
+          <p class="st-kicker">Menurut kedalaman</p>
+          <h2>Warna menunjukkan kedalaman hiposenter</h2>
+          <p>Jingga = dangkal, kuning = menengah, ungu = dalam. Perhatikan titik ungu: semuanya jauh dari palung, terutama di bawah Laut Flores, Laut Banda, dan Laut Sulawesi.</p>
+          <div class="st-bars" id="depthBars"></div>
+        </div>
+      </section>
+      <section class="st-step" data-step="dist-time">
+        <div class="st-card">
+          <p class="st-kicker">Menurut waktu</p>
+          <h2>Tahun demi tahun</h2>
+          <p>Pilih tahun untuk melihat sebarannya di peta. Rata-rata <b data-s="avgYear"></b> gempa per tahun penuh.</p>
+          <div class="chips st-years" id="yearChips" role="group" aria-label="Pilih tahun"></div>
+          <div class="st-chart"><canvas id="chYear" role="img" aria-label="Grafik jumlah gempa per tahun"></canvas></div>
+          <p class="st-note" data-s="parsialNote"></p>
+        </div>
+      </section>
+      <section class="st-step" data-step="dist-heat">
+        <div class="st-card">
+          <p class="st-kicker">Kepadatan</p>
+          <h2>Di mana episentrum paling rapat?</h2>
+          <p>Heatmap merangkum ribuan titik menjadi pola kepadatan. Kawasan paling terang ada di Laut Maluku, Laut Banda, dan sepanjang busur Sumatra–Nusa Tenggara.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- BAB 4 -->
+    <div class="st-chapter" id="bab-4" data-sec="3" data-title="Karakteristik Gempa">
+      <section class="st-step" data-step="kar-all">
+        <div class="st-card">
+          <p class="st-kicker">Bab 4 — Karakteristik Gempa</p>
+          <h2>Tiga kelas kedalaman</h2>
+          <div class="st-depthfig" id="depthFig" aria-label="Infografis tiga kelas kedalaman gempa"></div>
+          <p class="st-note">Kelas: dangkal &lt; 70 km, menengah 70–300 km, dalam &gt; 300 km (sama dengan peta dan dashboard).</p>
+        </div>
+      </section>
+      <section class="st-step" data-step="kar-dangkal">
+        <div class="st-card accent-dangkal">
+          <p class="st-kicker">Gempa dangkal · &lt; 70 km</p>
+          <h2>Paling sering, paling merusak</h2>
+          <p><b data-s="dangkalN"></b> gempa (<b data-s="dangkalPct"></b>) terjadi dangkal. Energinya dekat permukaan, sehingga guncangannya kuat di sekitar episentrum. Gempa dangkal besar di laut dapat memicu tsunami.</p>
+          <p class="st-note">Terkuat: <span data-s="dangkalTop"></span></p>
+        </div>
+      </section>
+      <section class="st-step" data-step="kar-menengah">
+        <div class="st-card accent-menengah">
+          <p class="st-kicker">Gempa menengah · 70–300 km</p>
+          <h2>Terasa luas, guncangan lebih lemah</h2>
+          <p><b data-s="menengahN"></b> gempa (<b data-s="menengahPct"></b>) terjadi di dalam lempeng yang menunjam. Getarannya menyebar ke area luas, tetapi melemah sebelum mencapai permukaan.</p>
+          <p class="st-note">Terkuat: <span data-s="menengahTop"></span></p>
+        </div>
+      </section>
+      <section class="st-step" data-step="kar-dalam">
+        <div class="st-card accent-dalam">
+          <p class="st-kicker">Gempa dalam · &gt; 300 km</p>
+          <h2>Jarang, jauh di bawah laut</h2>
+          <p>Hanya <b data-s="dalamN"></b> gempa (<b data-s="dalamPct"></b>) yang tergolong dalam. Sebagian besar berada di bawah Laut Banda, Laut Flores, utara Jawa, dan Laut Sulawesi, tempat lempeng menunjam paling jauh.</p>
+          <p class="st-note">Terdalam: <span data-s="deepestTxt"></span></p>
+        </div>
+      </section>
+    </div>
+
+    <!-- BAB 5 -->
+    <div class="st-chapter" id="bab-5" data-sec="4" data-title="Wilayah Aktivitas Gempa">
+      <section class="st-step" data-step="wil-hot">
+        <div class="st-card">
+          <p class="st-kicker">Bab 5 — Wilayah Aktivitas Gempa</p>
+          <h2>Lima kotak paling aktif</h2>
+          <p>Peta dibagi menjadi kotak 2° × 2°. Lima kotak dengan episentrum terbanyak menampung <b data-s="hotPct"></b> seluruh gempa Indonesia dalam data.</p>
+          <ol class="st-rank" id="hotList"></ol>
+          <p class="st-note">Nama wilayah diambil dari titik acuan USGS yang paling sering muncul di kotak tersebut. Klik baris untuk menuju lokasinya.</p>
+        </div>
+      </section>
+      <section class="st-step" data-step="wil-1">
+        <div class="st-card">
+          <p class="st-kicker">Wilayah teraktif</p>
+          <h2 data-s="hot1Title"></h2>
+          <p data-s="hot1Txt"></p>
+          <p>Kawasan ini berada di zona tumbukan Laut Maluku dan busur Halmahera, salah satu sistem tektonik paling rumit di dunia.</p>
+        </div>
+      </section>
+      <section class="st-step" data-step="wil-places">
+        <div class="st-card">
+          <p class="st-kicker">Titik acuan USGS</p>
+          <h2>Kota acuan yang paling sering disebut</h2>
+          <p>USGS menamai lokasi gempa berdasarkan jarak ke kota atau laut terdekat. Berikut sepuluh acuan terbanyak.</p>
+          <div class="st-chart tall"><canvas id="chPlaces" role="img" aria-label="Grafik sepuluh titik acuan lokasi USGS dengan gempa terbanyak"></canvas></div>
+          <p class="st-note">Titik acuan bukan batas administrasi; satu kota bisa mewakili gempa yang jaraknya ratusan km di laut.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- BAB 6 -->
+    <div class="st-chapter" id="bab-6" data-sec="5" data-title="Dampak dan Mitigasi">
+      <section class="st-step" data-step="mit-impact">
+        <div class="st-card">
+          <p class="st-kicker">Bab 6 — Dampak dan Mitigasi</p>
+          <h2>Gempa dangkal yang kuat</h2>
+          <p>Ada <b data-s="shallowM6"></b> gempa dangkal bermagnitudo 6,0 ke atas sejak 2021 (titik berdenyut). Gempa seperti inilah yang paling berpotensi menimbulkan:</p>
+          <div class="st-impacts">
+            <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M10 21v-5h4v5"/><path d="M9 9l2 3-2 2"/></svg><b>Kerusakan bangunan</b><span>guncangan kuat dekat episentrum</span></div>
+            <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M4 12c3-6 9-8 14-6-3 0-5 2-5 5"/></svg><b>Tsunami</b><span>gempa besar dangkal di bawah laut</span></div>
+            <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M6 20l2-6 3 2 2-5 3 3 2-4"/><circle cx="8" cy="8" r="1"/><circle cx="14" cy="6" r="1"/></svg><b>Longsor</b><span>lereng labil di daerah perbukitan</span></div>
+            <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><path d="M5 16c1 1 2 1 3 0s2-1 3 0 2 1 3 0 2-1 3 0 2 1 3 0"/><path d="M8 12V6M12 12V4M16 12V7"/></svg><b>Likuefaksi</b><span>tanah jenuh air kehilangan daya dukung</span></div>
+          </div>
+          <h3 class="st-sub">Gempa dangkal terkuat dalam data</h3>
+          <ol class="st-rank" id="shallowList"></ol>
+        </div>
+      </section>
+      <section class="st-step" data-step="mit-prep">
+        <div class="st-card">
+          <p class="st-kicker">Kesiapsiagaan</p>
+          <h2>Siapkan diri sebelum, saat, dan sesudah gempa</h2>
+          <div class="st-prep">
+            <div><h3>Sebelum</h3><ul><li>Kenali risiko wilayah Anda di <a href="https://inarisk.bnpb.go.id/" target="_blank" rel="noopener">InaRISK BNPB</a>.</li><li>Siapkan tas siaga: air, obat, senter, dokumen.</li><li>Kencangkan lemari dan benda berat.</li><li>Sepakati jalur evakuasi dan titik kumpul keluarga.</li></ul></div>
+            <div><h3>Saat</h3><ul><li><b>Merunduk, berlindung, berpegangan</b> di bawah meja kokoh.</li><li>Jauhi kaca, lemari, dan benda yang bisa jatuh.</li><li>Di luar: menjauh dari bangunan, tiang, dan tebing.</li><li>Di pantai: guncangan kuat atau lama, segera ke tempat tinggi.</li></ul></div>
+            <div><h3>Sesudah</h3><ul><li>Periksa cedera dan kerusakan, matikan gas dan listrik.</li><li>Waspadai gempa susulan.</li><li>Ikuti informasi resmi <a href="https://www.bmkg.go.id/" target="_blank" rel="noopener">BMKG</a>, jangan sebar hoaks.</li></ul></div>
+          </div>
+          <p class="st-note">Panduan umum kesiapsiagaan; selalu ikuti arahan BNPB, BPBD, dan BMKG setempat.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- BAB 7 -->
+    <div class="st-chapter" id="bab-7" data-sec="6" data-title="Penutup">
+      <section class="st-step st-cover" data-step="close">
+        <div class="st-card">
+          <p class="st-kicker">Bab 7 — Penutup</p>
+          <h2>Hidup berdampingan dengan gempa</h2>
+          <ul class="st-take" id="takeaways"></ul>
+          <p>Gempa tidak bisa dicegah atau diprediksi waktunya, tetapi dampaknya bisa dikurangi. Kenali wilayah Anda, siapkan rencana, dan sebarkan pengetahuan ini.</p>
+          <div class="st-cta">
+            <a href="map.html" class="btn">Jelajahi Peta Interaktif</a>
+            <a href="dash.html" class="btn ghost">Lihat Dashboard</a>
+            <button type="button" class="btn ghost" id="stAgain">↑ Ulangi cerita</button>
+          </div>
+          <p class="st-note">Peta ini menampilkan episentrum historis, <b>bukan</b> peta bahaya atau risiko gempa. Data: USGS Earthquake Catalog (M ≥ 4,5), <span data-s="periode"></span>.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <p>© 2026 Peta Gempa Indonesia. Data gempa: <a href="https://earthquake.usgs.gov/earthquakes/search/" target="_blank" rel="noopener">USGS Earthquake Catalog</a>. Batas lempeng: PB2002 (Bird, 2003) via <a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener">fraxen/tectonicplates</a> (ODC-By). Peta dasar © Esri, HERE, Garmin, OpenStreetMap contributors. Dibuat dengan Leaflet &amp; Chart.js.</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="data/data.js"></script>
+<script src="data/lempeng.js"></script>
+<script src="js/common.js"></script>
+<script src="js/story-data.js"></script>
+<script src="js/story.js"></script>
+</body>
+</html>
