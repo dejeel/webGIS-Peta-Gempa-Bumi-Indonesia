@@ -1,4 +1,0 @@
-/* Font judul disajikan lokal (webfonts/). Lisensi: SIL OFL (lihat webfonts/BricolageGrotesque-OFL.txt).
-   Hanya tersedia bobot Regular dan Bold; bobot 600–800 memakai Bold. Public Sans dimuat dari Google Fonts (butuh internet), dengan cadangan system-ui. */
-@font-face{font-family:'Bricolage Grotesque';src:url('../webfonts/BricolageGrotesque-Regular.ttf') format('truetype');font-weight:400 500;font-style:normal;font-display:swap}
-@font-face{font-family:'Bricolage Grotesque';src:url('../webfonts/BricolageGrotesque-Bold.ttf') format('truetype');font-weight:600 800;font-style:normal;font-display:swap}
